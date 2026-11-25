@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { CajaReport } from "@/lib/api";
 import { DatePicker } from "@/components/ui/date-picker";
 import { StatCard } from "./StatCard";
-import { formatCOP, formatTime, exportCajaPDF } from "./helpers";
+import { formatCOP, formatTime, exportCajaPDF, vehicleTypeLabel } from "./helpers";
 import { FileText, RefreshCw, Calendar } from "lucide-react";
 
 interface CajaSectionProps {
@@ -145,7 +145,7 @@ export function CajaSection({ onGenerate, loading, report, error }: CajaSectionP
                               {c.placa}
                             </span>
                           </td>
-                          <td className="px-5 py-3 text-sm text-text-secondary">{c.tipo}</td>
+                          <td className="px-5 py-3 text-sm text-text-secondary">{vehicleTypeLabel(c.tipo)}</td>
                           <td className="px-5 py-3 text-sm font-mono text-text-secondary">{formatTime(c.horaEntrada)}</td>
                           <td className="px-5 py-3 text-sm font-mono text-text-secondary">{formatTime(c.horaSalida)}</td>
                           <td className="px-5 py-3 text-sm text-text-muted">{c.duracion}</td>
@@ -197,7 +197,7 @@ export function CajaSection({ onGenerate, loading, report, error }: CajaSectionP
                       <div className="space-y-2 pt-1 border-t border-border-soft">
                         <div className="flex items-center justify-between gap-3">
                           <span className="text-xs font-semibold uppercase tracking-wider text-text-dim">Tipo</span>
-                          <span className="text-sm text-right text-text-secondary">{c.tipo}</span>
+                          <span className="text-sm text-right text-text-secondary">{vehicleTypeLabel(c.tipo)}</span>
                         </div>
                         <div className="flex items-center justify-between gap-3">
                           <span className="text-xs font-semibold uppercase tracking-wider text-text-dim">Entrada → Salida</span>

@@ -24,7 +24,36 @@ export function CustomSelect({
   disabled = false,
 }: CustomSelectProps) {
   const [open, setOpen] = useState(false);
+  // Dónde cabe la lista: hacia abajo o hacia arriba, y cuánto alto tiene disponible.
+  const [placement, setPlacement] = useState<{ up: boolean; maxHeight: number }>({ up: false, maxHeight: 220 });
   const containerRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * La lista se recortaba dentro de ventanas con overflow oculto (p. ej. "Estado" al editar
+   * un cliente). Se mide el espacio hasta el borde del contenedor que recorta (o de la
+   * pantalla) y se abre hacia arriba si abajo no cabe.
+   */
+  function computePlacement() {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    let top = 0;
+    let bottom = window.innerHeight;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/(hidden|auto|scroll|clip)/.test(s.overflowY + s.overflow)) {
+        const r = p.getBoundingClientRect();
+        top = Math.max(top, r.top);
+        bottom = Math.min(bottom, r.bottom);
+        break;
+      }
+    }
+    const wanted = Math.min(220, options.length * 42 + 8);
+    const below = bottom - rect.bottom - 10;
+    const above = rect.top - top - 10;
+    const up = below < wanted && above > below;
+    setPlacement({ up, maxHeight: Math.max(120, Math.min(220, up ? above : below)) });
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -40,11 +69,15 @@ export function CustomSelect({
   // Close on Escape
   useEffect(() => {
     if (!open) return;
+    // En fase de captura y sin propagar: Escape cierra solo la lista, no la ventana que la contiene.
     function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      e.preventDefault();
+      setOpen(false);
     }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
+    document.addEventListener("keydown", handleKey, true);
+    return () => document.removeEventListener("keydown", handleKey, true);
   }, [open]);
 
   const selected = options.find((o) => o.value === value);
@@ -55,7 +88,11 @@ export function CustomSelect({
       <button
         type="button"
         disabled={disabled}
-        onClick={() => !disabled && setOpen((v) => !v)}
+        onClick={() => {
+          if (disabled) return;
+          if (!open) computePlacement();
+          setOpen((v) => !v);
+        }}
         className="w-full px-3 py-2.5 rounded-xl text-sm flex items-center justify-between gap-2 cursor-pointer outline-none transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
         style={{
           backgroundColor: "var(--bg-input)",
@@ -76,12 +113,12 @@ export function CustomSelect({
       {/* Dropdown */}
       {open && (
         <div
-          className="absolute left-0 right-0 mt-1.5 rounded-xl overflow-hidden animate-in"
+          className={`absolute left-0 right-0 rounded-xl overflow-hidden animate-in ${placement.up ? "bottom-full mb-1.5" : "mt-1.5"}`}
           style={{
             background: "var(--bg-modal)",
             border: "1px solid var(--border-medium)",
             zIndex: 9999,
-            maxHeight: "220px",
+            maxHeight: `${placement.maxHeight}px`,
             overflowY: "auto",
             boxShadow: "0 16px 48px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.2)",
           }}

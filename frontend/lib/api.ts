@@ -321,9 +321,10 @@ export interface Client {
   tenantId: number;
   fullName: string;
   document: string;
-  phone: string;
-  email: string;
-  address: string;
+  // Opcionales en la base de datos: pueden llegar como null.
+  phone: string | null;
+  email: string | null;
+  address: string | null;
   status: "active" | "inactive" | "blocked";
   createdAt: string;
 }
@@ -710,11 +711,13 @@ export async function revokeDetector(id: number, tenantId: number): Promise<void
 }
 
 /** El usuario con sesión cambia su propia contraseña (exige la actual). */
-export async function changeMyPassword(currentPassword: string, newPassword: string): Promise<void> {
+export async function changeMyPassword(currentPassword: string, newPassword: string): Promise<LoginResponse> {
   const res = await apiFetch(`/auth/password`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ currentPassword, newPassword }),
   });
   await ensureOk(res, "No se pudo cambiar la contraseña");
+  // El cambio cierra las demás sesiones; la respuesta trae una sesión nueva para esta.
+  return res.json();
 }

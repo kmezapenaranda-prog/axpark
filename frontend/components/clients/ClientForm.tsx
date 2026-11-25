@@ -69,6 +69,7 @@ export function ClientForm({ mode, initialData, onSubmit, onCancel, loading }: C
       : { fullName: "", document: "", phone: "", email: "", address: "" }
   );
   const [formError, setFormError] = useState<SubmitNotice | null>(null);
+  const [status, setStatus] = useState<string>(initialData?.status ?? "active");
   const [newClientId, setNewClientId] = useState<number | null>(null);
   const [vehicleForm, setVehicleForm] = useState({ plate: "", type: "car" as "car" | "moto" | "truck", brand: "", color: "" });
   const vehicleSaving = createVehicleMutation.isPending;
@@ -87,7 +88,7 @@ export function ClientForm({ mode, initialData, onSubmit, onCancel, loading }: C
     setFormError(null);
     try {
       if (mode === "edit") {
-        await onSubmit({ ...form, status: initialData?.status } as UpdateClientDto);
+        await onSubmit({ ...form, status } as UpdateClientDto);
       } else {
         const client = await createClientMutation.mutateAsync({ ...form, tenantId });
         setNewClientId(client.id);
@@ -162,10 +163,9 @@ export function ClientForm({ mode, initialData, onSubmit, onCancel, loading }: C
               <div className="col-span-2">
                 <label className="block text-xs font-semibold mb-1.5 text-text-secondary">Estado</label>
                 <CustomSelect
-                  value={initialData?.status ?? "active"}
-                  onChange={() => { /* status is passed via initialData */ }}
+                  value={status}
+                  onChange={(v) => setStatus(String(v))}
                   options={CLIENT_STATUS_OPTIONS}
-                  disabled
                 />
               </div>
             </div>

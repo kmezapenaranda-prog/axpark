@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
 import { Membership, MembershipStatus } from './membership.entity';
@@ -10,6 +10,19 @@ import { ReceiptsService } from '../receipts/receipts.service';
 
 function getTodayBogota(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+}
+
+/**
+ * Suma un mes a una fecha YYYY-MM-DD sin desbordarse: 31/01 + 1 mes = 28/02 (o 29),
+ * no 03/03 como haría Date.setMonth.
+ */
+function addOneMonth(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  const year = m === 12 ? y + 1 : y;
+  const month = m === 12 ? 1 : m + 1;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = Math.min(d, lastDay);
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
 function normalizeDateStr(d: string | Date): string {
@@ -51,6 +64,9 @@ export class MembershipsService {
   ) {}
 
   async create(dto: CreateMembershipDto): Promise<Membership & { receiptUrl: string }> {
+    if (dto.endDate.slice(0, 10) < dto.startDate.slice(0, 10)) {
+      throw new BadRequestException('El vencimiento no puede ser antes de la fecha de inicio');
+    }
     const vehicle = await this.vehicleRepo.findOne({
       where: { id: dto.vehicleId, tenantId: dto.tenantId },
     });
@@ -131,10 +147,16 @@ export class MembershipsService {
     const membership = await this.membershipRepo.findOne({ where: { id, tenantId } });
     if (!membership) throw new NotFoundException(`Mensualidad ${id} no encontrada`);
 
-    // Extend end_date by exactly 1 month from the current end_date
-    const currentEnd = new Date(membership.endDate + 'T12:00:00');
-    currentEnd.setMonth(currentEnd.getMonth() + 1);
-    membership.endDate = currentEnd.toISOString().split('T')[0];
+    // Si sigue vigente, se suma un mes desde su vencimiento. Si ya venció, el mes pagado
+    // empieza hoy: antes se sumaba desde la fecha vieja y quedaba vencida aunque se pagara.
+    const today = getTodayBogota();
+    membership.endDate = normalizeDateStr(membership.endDate);
+    if (membership.endDate < today) {
+      membership.startDate = today;
+      membership.endDate = addOneMonth(today);
+    } else {
+      membership.endDate = addOneMonth(membership.endDate);
+    }
     membership.status = MembershipStatus.ACTIVE;
     membership.paidAt = new Date();
     const saved = await this.membershipRepo.save(membership);

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, randomBytes } from 'crypto';
 import { Repository } from 'typeorm';
 import { Detector, DetectorStatus } from './detector.entity';
+import { TenantStatus } from '../tenants/tenant.entity';
 
 const KEY_PREFIX = 'axp_';
 /** No escribir last_seen_at en cada petición: basta cada 30 s (el latido llega cada 60 s). */
@@ -47,8 +48,10 @@ export class DetectorsService {
     if (!key.startsWith(KEY_PREFIX)) return null;
     const detector = await this.repo.findOne({
       where: { keyHash: hashKey(key), status: DetectorStatus.ACTIVE },
+      relations: { tenant: true },
     });
-    if (!detector) return null;
+    // Un negocio desactivado tampoco puede seguir recibiendo placas de sus detectores.
+    if (!detector || detector.tenant?.status !== TenantStatus.ACTIVE) return null;
     const now = Date.now();
     if (!detector.lastSeenAt || now - detector.lastSeenAt.getTime() > LAST_SEEN_THROTTLE_MS) {
       void this.repo.update(detector.id, { lastSeenAt: new Date(now) });

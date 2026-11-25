@@ -1,3 +1,4 @@
+import { attachment } from '../common/content-disposition';
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { TenantId } from '../common/tenant-scope';
@@ -59,7 +60,7 @@ export class ParkingController {
     const { buffer, filename } = await this.parkingService.getExitReceiptPdf(tenantId, id);
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Disposition': attachment(filename),
     });
     res.send(buffer);
   }

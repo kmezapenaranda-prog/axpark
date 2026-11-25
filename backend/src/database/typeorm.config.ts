@@ -9,12 +9,13 @@ import { User } from '../users/user.entity';
 import { Detector } from '../detectors/detector.entity';
 import { InitialSchema1794167420579 } from './migrations/1794167420579-InitialSchema';
 import { AddDetectors1794167603307 } from './migrations/1794167603307-AddDetectors';
+import { AddUserSessionVersion1795600000000 } from './migrations/1795600000000-AddUserSessionVersion';
 
 export const ENTITIES = [Entry, Client, Vehicle, Membership, Settings, Tenant, User, Detector];
 
 // Importadas una a una (no por patrón de archivos): en Vercel el backend se empaqueta
 // en una sola función y buscar *.js en disco no es fiable. Añade aquí cada migración nueva.
-export const MIGRATIONS = [InitialSchema1794167420579, AddDetectors1794167603307];
+export const MIGRATIONS = [InitialSchema1794167420579, AddDetectors1794167603307, AddUserSessionVersion1795600000000];
 
 /**
  * En desarrollo TypeORM ajusta las tablas solo (synchronize) para iterar rápido.

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { changeMyPassword } from "@/lib/api";
+import { useAuth } from "@/components/auth-provider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<SubmitNotice | null>(null);
   const [done, setDone] = useState(false);
+  const { setSession } = useAuth();
 
   function close() {
     if (saving) return;
@@ -42,7 +44,8 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     setNotice(null);
     setSaving(true);
     try {
-      await changeMyPassword(current, next);
+      // Guardamos la sesión nueva: la anterior quedó cerrada al cambiar la clave.
+      setSession(await changeMyPassword(current, next));
       setDone(true);
     } catch (err: unknown) {
       setNotice(describeSubmitError(err));

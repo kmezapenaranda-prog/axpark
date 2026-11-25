@@ -9,6 +9,17 @@ import { BrandIcon } from "@/components/brand-logo";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
 const NO_SIDEBAR_ROUTES = ["/login"];
+/** Secciones solo para el admin del negocio (el operador no debe verlas ni escribiendo la URL). */
+const BUSINESS_ADMIN_ONLY = ["/tarifas", "/reportes", "/usuarios"];
+
+/** ¿Este rol tiene que salir de esta ruta? Devuelve a dónde mandarlo, o null si puede quedarse. */
+function redirectFor(role: string, pathname: string): string | null {
+  const isAdminRoute = pathname.startsWith("/admin");
+  if (role === "platform_admin") return isAdminRoute ? null : "/admin";
+  if (isAdminRoute) return "/";
+  if (role === "operator" && BUSINESS_ADMIN_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return "/";
+  return null;
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,12 +39,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return;
     }
     if (!session) return;
-    const isAdminRoute = pathname.startsWith("/admin");
-    if (session.user.role === "platform_admin" && !isAdminRoute) {
-      router.replace("/admin");
-    } else if (session.user.role !== "platform_admin" && isAdminRoute) {
-      router.replace("/");
-    }
+    const target = redirectFor(session.user.role, pathname);
+    if (target) router.replace(target);
   }, [loading, session, isLoginRoute, pathname, router]);
 
   // /login se renderiza de inmediato (sin esperar la sesión) para que sea la
@@ -50,11 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <main className="min-h-screen bg-page" />;
   }
 
-  const isAdminRoute = pathname.startsWith("/admin");
-  const isWrongSection =
-    (session.user.role === "platform_admin" && !isAdminRoute) ||
-    (session.user.role !== "platform_admin" && isAdminRoute);
-  if (isWrongSection) {
+  if (redirectFor(session.user.role, pathname)) {
     return <main className="min-h-screen bg-page" />;
   }
 

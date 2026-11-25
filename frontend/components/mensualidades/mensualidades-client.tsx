@@ -96,18 +96,20 @@ export function MensualidadesClient() {
   const priceForVehicle = useCallback((vehicleId: number | "") => {
     if (!settings || !vehicleId) return "";
     const v = vehicles.find((x) => x.id === vehicleId);
-    const isMoto = v?.type === "moto";
-    return String(isMoto ? settings.mensualidadMoto : settings.mensualidadCarro);
+    // Sin el vehículo no se sabe si es moto o carro: mejor no adivinar el precio.
+    if (!v) return "";
+    return String(v.type === "moto" ? settings.mensualidadMoto : settings.mensualidadCarro);
   }, [settings, vehicles]);
 
-  // Apply vehicleId preselect once vehicles are loaded
+  // Apply vehicleId preselect once vehicles (incl. the one just created) and settings are loaded
   useEffect(() => {
     if (loading || preselectRef.current === null) return;
     const id = preselectRef.current;
+    if (!settings || !vehicles.some((x) => x.id === id)) return;
     preselectRef.current = null;
     setCreateForm((prev) => ({ ...prev, vehicleId: id, price: priceForVehicle(id) }));
     setCreateOpen(true);
-  }, [loading, priceForVehicle]);
+  }, [loading, priceForVehicle, settings, vehicles]);
 
   const companies = Array.from(new Set(memberships.map((m) => m.company).filter(Boolean))) as string[];
 
@@ -407,7 +409,7 @@ export function MensualidadesClient() {
                   <label className="block text-xs font-semibold mb-1.5 text-text-secondary">Precio (COP) *</label>
                   <input type="number" value={createForm.price}
                     onChange={(e) => setCreateForm((p) => ({ ...p, price: e.target.value }))}
-                    placeholder="120000" className="w-full px-3 py-2.5 rounded-xl text-sm text-white outline-none bg-page-input border border-border-medium" />
+                    placeholder="Valor en pesos" className="w-full px-3 py-2.5 rounded-xl text-sm text-white outline-none bg-page-input border border-border-medium" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold mb-1.5 text-text-secondary">Empresa / Organización</label>

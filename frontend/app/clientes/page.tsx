@@ -42,12 +42,11 @@ export default function ClientesPage() {
   const deleting = deleteClientMutation.isPending;
   const [deleteError, setDeleteError] = useState<SubmitNotice | null>(null);
 
+  const q = search.trim().toLowerCase();
   const filteredClients = clients.filter((c) => {
-    const matchesSearch = !search ||
-      c.fullName.toLowerCase().includes(search.toLowerCase()) ||
-      c.document.toLowerCase().includes(search.toLowerCase()) ||
-      c.phone.toLowerCase().includes(search.toLowerCase()) ||
-      (c.email && c.email.toLowerCase().includes(search.toLowerCase()));
+    // Teléfono y correo son opcionales: pueden venir vacíos (null) desde la API.
+    const matchesSearch = !q ||
+      [c.fullName, c.document, c.phone, c.email].some((field) => (field ?? "").toLowerCase().includes(q));
     const matchesStatus = !statusFilter || c.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -125,6 +124,7 @@ export default function ClientesPage() {
         loading={loading}
         onEdit={openEdit}
         onDelete={(c) => { setDeleteError(null); setDeleteTarget(c); }}
+        filtered={!!q || !!statusFilter}
       />
 
       {/* Edit modal */}

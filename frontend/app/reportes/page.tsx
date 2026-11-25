@@ -10,7 +10,7 @@ import { ExportBtn } from "@/components/reports/ExportBtn";
 import { HoursChart } from "@/components/reports/HoursChart";
 import { TopPlatesChart } from "@/components/reports/TopPlatesChart";
 import { CajaSection } from "@/components/reports/CajaSection";
-import { formatCOP, isoToDisplay } from "@/components/reports/helpers";
+import { formatCOP, isoToDisplay, vehicleTypeLabel } from "@/components/reports/helpers";
 import { RefreshCw } from "lucide-react";
 
 // ── Excel export ────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ export default function ReportesPage() {
     try {
       const rows = closedEntries.map((e) => ({
         Placa: e.plate,
-        Tipo: e.vehicleType ?? "—",
+        Tipo: vehicleTypeLabel(e.vehicleType),
         "Hora entrada": e.entryTime,
         "Hora salida": e.exitTime ?? "—",
         "Cobrado (COP)": e.amountPaid ?? 0,
@@ -114,7 +114,7 @@ export default function ReportesPage() {
         .map((m) => ({
           Cliente: m.client?.fullName ?? `#${m.clientId}`,
           Placa: m.vehicle?.plate ?? `#${m.vehicleId}`,
-          Tipo: m.vehicle?.type ?? "—",
+          Tipo: vehicleTypeLabel(m.vehicle?.type),
           Empresa: m.company ?? "—",
           Inicio: isoToDisplay(m.startDate),
           Vencimiento: isoToDisplay(m.endDate),
@@ -131,7 +131,7 @@ export default function ReportesPage() {
     try {
       const rows = entries.map((e) => ({
         Placa: e.plate,
-        Tipo: e.vehicleType ?? "—",
+        Tipo: vehicleTypeLabel(e.vehicleType),
         "Hora entrada": e.entryTime,
         "Hora salida": e.exitTime ?? "En parqueadero",
         "Cobrado (COP)": e.amountPaid ?? (e.exitTime ? 0 : "—"),

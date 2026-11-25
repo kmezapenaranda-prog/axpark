@@ -9,6 +9,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
 import { Settings } from '../settings/settings.entity';
 import { ReceiptsService } from '../receipts/receipts.service';
+import { isUniqueViolation } from '../common/db-errors';
 
 function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
@@ -106,24 +107,40 @@ export class ParkingService {
 
     let vehicle = await this.vehicleRepo.findOne({ where: { tenantId, plate: normalized } });
     if (!vehicle) {
-      vehicle = await this.vehicleRepo.save(
-        this.vehicleRepo.create({
+      try {
+        vehicle = await this.vehicleRepo.save(
+          this.vehicleRepo.create({
+            tenantId,
+            plate: normalized,
+            type: chosenType ?? detectTypeFromPlate(normalized),
+            clientId: null,
+          }),
+        );
+      } catch (error) {
+        // Otra petición creó el mismo vehículo un instante antes: usamos ese.
+        if (!isUniqueViolation(error)) throw error;
+        vehicle = await this.vehicleRepo.findOne({ where: { tenantId, plate: normalized }, withDeleted: true });
+        if (!vehicle) throw error;
+      }
+    }
+    let entry: Entry;
+    try {
+      entry = await this.entryRepo.save(
+        this.entryRepo.create({
           tenantId,
           plate: normalized,
-          type: chosenType ?? detectTypeFromPlate(normalized),
-          clientId: null,
+          vehicleType: chosenType ?? vehicle.type,
+          vehicleId: vehicle.id,
+          ...(detectedAt && { entryTime: detectedAt }),
         }),
       );
+    } catch (error) {
+      // Dos registros de la misma placa a la vez (doble clic, detector + operador).
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(`El vehículo ${normalized} ya se encuentra dentro del parqueadero`);
+      }
+      throw error;
     }
-    const entry = await this.entryRepo.save(
-      this.entryRepo.create({
-        tenantId,
-        plate: normalized,
-        vehicleType: chosenType ?? vehicle.type,
-        vehicleId: vehicle.id,
-        ...(detectedAt && { entryTime: detectedAt }),
-      }),
-    );
 
     const { status } = await this.membershipsService.getStatusByPlate(normalized, tenantId);
     const action =
@@ -160,10 +177,15 @@ export class ParkingService {
       amountToPay = calculateFare(totalMinutes, vehicleType, settings);
     }
 
-    entry.exitTime = exitTime;
-    entry.amountPaid = amountToPay;
-    entry.coveredByMembership = coveredByMembership;
-    await this.entryRepo.save(entry);
+    // Cierra la entrada solo si sigue abierta: si dos cajeros (o un doble clic) cobran
+    // a la vez, solo uno lo logra y el otro recibe un aviso.
+    const closed = await this.entryRepo.update(
+      { id: entry.id, exitTime: IsNull() },
+      { exitTime, amountPaid: amountToPay, coveredByMembership },
+    );
+    if (!closed.affected) {
+      throw new ConflictException(`La salida de ${normalized} ya fue registrada`);
+    }
 
     const duration = formatDuration(totalMinutes);
     void this.notificationsService.notifyExit(normalized, exitTime, duration, amountToPay);

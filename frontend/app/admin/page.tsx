@@ -377,7 +377,8 @@ export default function AdminNegociosPage() {
               <div className="mb-4 p-3 rounded-xl bg-danger-dim border border-destructive/15">
                 <p className="text-sm font-medium mb-1 text-text-primary">{deactivateTarget.name}</p>
                 <p className="text-xs text-destructive">
-                  Sus usuarios seguirán existiendo pero el negocio quedará marcado como inactivo. Puedes reactivarlo luego editando su estado.
+                  Sus usuarios no podrán entrar y sus detectores dejarán de registrar placas al instante. Los datos se
+                  conservan: puedes reactivarlo luego editando su estado.
                 </p>
               </div>
               <NoticeBox notice={deactivateError} />
@@ -409,8 +410,9 @@ export default function AdminNegociosPage() {
                 </div>
                 <h2 className="text-lg font-bold mb-1 text-text-primary">Negocio creado</h2>
                 <p className="text-sm mb-6 text-text-secondary">
-                  Credenciales enviadas a <strong className="text-text-primary">{createForm.adminEmail}</strong>.
-                  El administrador ya puede iniciar sesión con ese correo y la contraseña asignada.
+                  El administrador ya puede entrar con <strong className="text-text-primary">{createForm.adminEmail}</strong> y
+                  la contraseña que asignaste. AxPark no envía correos: compártele la contraseña en persona o por un canal
+                  privado, y pídele que la cambie al entrar.
                 </p>
                 <Button className="w-full justify-center" onClick={closeCreateModal}>Listo</Button>
               </div>

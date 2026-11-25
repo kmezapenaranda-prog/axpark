@@ -10,14 +10,25 @@ function formatDate(dateStr: string): string {
   return `${day}/${month}/${year}`;
 }
 
-function addOneMonth(dateStr: string): string {
-  if (!dateStr) return "—";
-  const date = new Date(dateStr + "T00:00:00");
-  date.setMonth(date.getMonth() + 1);
-  const d = date.getDate().toString().padStart(2, "0");
-  const m = (date.getMonth() + 1).toString().padStart(2, "0");
-  const y = date.getFullYear();
-  return `${d}/${m}/${y}`;
+/** Hoy en Colombia como YYYY-MM-DD. */
+function todayBogota(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+}
+
+/** Misma regla que el servidor: un mes más sin desbordar (31/01 → 28/02). */
+function addOneMonth(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const year = m === 12 ? y + 1 : y;
+  const month = m === 12 ? 1 : m + 1;
+  const day = Math.min(d, new Date(Date.UTC(year, month, 0)).getUTCDate());
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** Si ya venció, el mes pagado empieza hoy; si sigue vigente, se suma a su vencimiento. */
+function renewedEndDate(endDate: string): string {
+  if (!endDate) return "";
+  const today = todayBogota();
+  return addOneMonth(endDate.slice(0, 10) < today ? today : endDate);
 }
 
 interface RenewModalProps {
@@ -29,7 +40,7 @@ interface RenewModalProps {
 }
 
 export function RenewModal({ membership, open, onClose, onConfirm, loading }: RenewModalProps) {
-  const newEndDate = membership ? addOneMonth(membership.endDate) : "";
+  const newEndDate = membership ? formatDate(renewedEndDate(membership.endDate)) : "";
 
   return (
     <Sheet open={open && !!membership} onClose={() => { if (!loading) onClose(); }}>

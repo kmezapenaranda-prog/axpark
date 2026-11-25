@@ -1,3 +1,4 @@
+import { attachment } from '../common/content-disposition';
 import {
   Controller,
   Get,
@@ -60,7 +61,7 @@ export class MembershipsController {
     const { buffer, filename } = await this.membershipsService.getReceiptPdf(tenantId, id);
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Disposition': attachment(filename),
     });
     res.send(buffer);
   }

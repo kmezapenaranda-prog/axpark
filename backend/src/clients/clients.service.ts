@@ -31,8 +31,8 @@ export class ClientsService {
       fullName: dto.fullName,
       document: dto.document,
       phone: dto.phone ?? null,
-      email: dto.email ?? null,
-      address: dto.address ?? null,
+      email: dto.email || null,
+      address: dto.address || null,
       status: dto.status,
     });
     return this.clientRepo.save(client);
@@ -63,8 +63,8 @@ export class ClientsService {
       ...(dto.fullName !== undefined && { fullName: dto.fullName }),
       ...(dto.document !== undefined && { document: dto.document }),
       ...(dto.phone !== undefined && { phone: dto.phone }),
-      ...(dto.email !== undefined && { email: dto.email }),
-      ...(dto.address !== undefined && { address: dto.address }),
+      ...(dto.email !== undefined && { email: dto.email || null }),
+      ...(dto.address !== undefined && { address: dto.address || null }),
       ...(dto.status !== undefined && { status: dto.status }),
     });
     return this.clientRepo.save(client);

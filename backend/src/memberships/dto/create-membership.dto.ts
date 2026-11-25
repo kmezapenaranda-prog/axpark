@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
 } from 'class-validator';
 import { MembershipStatus } from '../membership.entity';
@@ -50,5 +51,6 @@ export class CreateMembershipDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(150, { message: 'La empresa puede tener máximo 150 caracteres' })
   company?: string;
 }

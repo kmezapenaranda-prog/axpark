@@ -74,7 +74,8 @@ export default function HomePage() {
       : membershipsQuery.data?.filter((m) => m.status === "active").length ?? null,
     expiringMemberships: expiringQuery.isError ? null : expiringQuery.data?.length ?? null,
     clients: clientsQuery.isError ? null : clientsQuery.data?.length ?? null,
-    vehicles: vehiclesQuery.isError ? null : vehiclesQuery.data?.length ?? null,
+    // Igual que en Vehículos: "registrados" son los que tienen propietario (no los visitantes).
+    vehicles: vehiclesQuery.isError ? null : vehiclesQuery.data?.filter((v) => v.client != null).length ?? null,
   };
 
   const metricsLoading: Record<keyof Metrics, boolean> = {
@@ -89,14 +90,14 @@ export default function HomePage() {
     if (metricsLoading[card.metricKey]) return "...";
     const value = metrics[card.metricKey];
     if (value === null) return "—";
-    if (card.metricKey === "memberships" && metrics.expiringMemberships !== null) {
-      return `${value} (${metrics.expiringMemberships} por vencer)`;
-    }
     return value;
   }
 
   function getMetricLabel(card: (typeof cards)[number]) {
-    if (card.metricKey === "memberships") return "activas";
+    if (card.metricKey === "memberships") {
+      const expiring = metrics.expiringMemberships;
+      return expiring ? `activas · ${expiring} por vencer` : "activas";
+    }
     return card.metricLabel;
   }
 

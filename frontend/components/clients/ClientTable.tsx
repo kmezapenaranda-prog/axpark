@@ -45,9 +45,11 @@ interface ClientTableProps {
   loading: boolean;
   onEdit: (client: Client) => void;
   onDelete: (client: Client) => void;
+  /** Hay búsqueda o filtro activo: la lista vacía no significa "no hay clientes". */
+  filtered?: boolean;
 }
 
-export function ClientTable({ clients, loading, onEdit, onDelete }: ClientTableProps) {
+export function ClientTable({ clients, loading, onEdit, onDelete, filtered = false }: ClientTableProps) {
   if (loading) {
     return (
       <div className="rounded-2xl overflow-hidden bg-card backdrop-blur-md border border-border-default">
@@ -63,8 +65,12 @@ export function ClientTable({ clients, loading, onEdit, onDelete }: ClientTableP
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 bg-primary-dim">
             <Users className="w-6 h-6 text-primary" />
           </div>
-          <p className="text-white font-semibold mb-1">Sin clientes</p>
-          <p className="text-sm text-text-muted">Crea el primer cliente con el botón superior</p>
+          <p className="text-white font-semibold mb-1">{filtered ? "Sin resultados" : "Sin clientes"}</p>
+          <p className="text-sm text-text-muted">
+            {filtered
+              ? "Ningún cliente coincide con la búsqueda o el filtro"
+              : "Crea el primer cliente con el botón superior"}
+          </p>
         </div>
       </div>
     );

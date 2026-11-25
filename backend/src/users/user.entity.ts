@@ -41,6 +41,11 @@ export class User {
   @Column({ type: 'enum', enum: UserStatus, default: UserStatus.ACTIVE })
   status: UserStatus;
 
+  /** Sube cada vez que se cambia la clave, el rol o el estado: invalida las sesiones abiertas. */
+  @Exclude()
+  @Column({ name: 'session_version', type: 'int', default: 0 })
+  sessionVersion: number;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 }

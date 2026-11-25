@@ -1,8 +1,8 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as bcrypt from 'bcryptjs';
 import { User, UserRole, UserStatus } from './user.entity';
+import { hashPassword } from '../common/password';
 
 /**
  * Crea el primer admin de plataforma en una base nueva (p. ej. el primer despliegue en producción).
@@ -28,7 +28,7 @@ export class InitialAdminService implements OnApplicationBootstrap {
     await this.users.save(
       this.users.create({
         email,
-        passwordHash: await bcrypt.hash(password, 10),
+        passwordHash: await hashPassword(password),
         fullName: 'Administrador AxPark',
         role: UserRole.PLATFORM_ADMIN,
         status: UserStatus.ACTIVE,

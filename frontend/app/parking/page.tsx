@@ -249,7 +249,7 @@ export default function ParkingPage() {
   const [entryType, setEntryType] = useState<"car" | "moto">("car");
   const [entryNotice, setEntryNotice] = useState<SubmitNotice | null>(null);
   const [entrySuccess, setEntrySuccess] = useState<string | null>(null);
-  const [exitReceipt, setExitReceipt] = useState<{ plate: string; url: string } | null>(null);
+  const [exitReceipt, setExitReceipt] = useState<{ plate: string; url: string; amount: number; duration: string } | null>(null);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -291,7 +291,7 @@ export default function ParkingPage() {
     try {
       const result = await exitVehicleMutation.mutateAsync(exitTarget.plate);
       setExitTarget(null);
-      setExitReceipt({ plate: result.plate, url: result.receiptUrl });
+      setExitReceipt({ plate: result.plate, url: result.receiptUrl, amount: result.amountToPay, duration: result.duration });
       downloadReceipt(result.receiptUrl, `recibo-${result.plate}.pdf`).catch(() => {
         // La salida ya quedó registrada; el recibo se puede bajar desde el aviso.
       });
@@ -347,7 +347,12 @@ export default function ParkingPage() {
         <div className="mb-6 p-4 rounded-xl text-sm flex items-center justify-between gap-3 border border-ok/30 text-ok bg-ok-dim">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            Salida registrada: {exitReceipt.plate}
+            <span>
+              Salida registrada: {exitReceipt.plate} · {exitReceipt.duration} ·{" "}
+              <strong className="text-base">
+                {exitReceipt.amount > 0 ? `Cobrar ${formatCOP(exitReceipt.amount)}` : "Sin cobro (mensualidad)"}
+              </strong>
+            </span>
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
             <button
@@ -571,7 +576,12 @@ export default function ParkingPage() {
         {entryOpen && (
           <EntryDrawer
           plate={entryPlate}
-          onPlateChange={setEntryPlate}
+          onPlateChange={(value) => {
+            setEntryPlate(value);
+            // Placa de moto colombiana (ABC12D): se elige "Moto" sola; el operador puede cambiarlo.
+            if (/^[A-Z]{3}\d{2}[A-Z]$/.test(value)) setEntryType("moto");
+            else if (/^[A-Z]{3}\d{3}$/.test(value)) setEntryType("car");
+          }}
           vehicleType={entryType}
           onVehicleTypeChange={setEntryType}
           onClose={() => { if (!entryLoading) { setEntryOpen(false); setEntryNotice(null); } }}

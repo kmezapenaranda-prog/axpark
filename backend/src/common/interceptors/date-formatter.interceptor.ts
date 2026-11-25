@@ -2,17 +2,22 @@ import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nes
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
+// Se crea una sola vez: construir un Intl.DateTimeFormat es caro y aquí se formatean
+// cientos de fechas por respuesta.
+const BOGOTA_FORMAT = new Intl.DateTimeFormat('es-CO', {
+  timeZone: 'America/Bogota',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
 function formatDate(date: Date): string {
-  const parts = new Intl.DateTimeFormat('es-CO', {
-    timeZone: 'America/Bogota',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(date);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = BOGOTA_FORMAT.formatToParts(date);
   const g = (t: string) => parts.find((p) => p.type === t)?.value ?? '00';
   return `${g('day')}/${g('month')}/${g('year')} ${g('hour')}:${g('minute')}:${g('second')}`;
 }

@@ -6,6 +6,14 @@ export function isoToDisplay(iso: string): string {
   return `${d}/${m}/${y}`;
 }
 
+/** Tipo de vehículo en español (la API manda car / moto / truck). */
+export function vehicleTypeLabel(tipo: string | null | undefined): string {
+  if (tipo === "car") return "Carro";
+  if (tipo === "moto") return "Moto";
+  if (tipo === "truck") return "Camión";
+  return tipo ?? "—";
+}
+
 export function formatCOP(v: number) {
   return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(v);
 }
@@ -84,7 +92,7 @@ export async function exportCajaPDF(report: CajaReport) {
     const row = [
       String(idx + 1),
       c.placa,
-      c.tipo,
+      vehicleTypeLabel(c.tipo),
       formatTime(c.horaEntrada),
       formatTime(c.horaSalida),
       c.duracion,
