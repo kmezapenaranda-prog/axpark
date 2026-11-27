@@ -8,6 +8,7 @@ import {
 import { useUpdateVehicle } from "@/hooks/use-vehicles";
 import { useCreateClient } from "@/hooks/use-clients";
 import { UserPlus, Car, X, SquarePen, Search, ChevronRight, Check, ChevronLeft, Loader2 } from "lucide-react";
+import { ClientPicker } from "@/components/clients/client-picker";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NoticeBox } from "@/components/ui/notice-box";
 import { describeSubmitError, errorNotice, type SubmitNotice } from "@/lib/submit-error";
@@ -134,7 +135,7 @@ export function VehicleWizardModal({
   const [color, setColor]           = useState(initColor(vehicle));
   const [colorCustom, setColorCustom] = useState(initColorCustom(vehicle));
 
-  const [clientSearch, setClientSearch] = useState("");
+
   const [selectedClientId, setSelectedClientId] = useState<number | "">("");
 
   const [newClient, setNewClient] = useState<Omit<CreateClientDto, "tenantId">>({
@@ -213,14 +214,6 @@ export function VehicleWizardModal({
     }
   }
 
-  const filteredClients = clients.filter((c) => {
-    const q = clientSearch.toLowerCase();
-    return !q || c.fullName.toLowerCase().includes(q) || c.document.includes(q);
-  });
-  const clientOptions = filteredClients.map((c) => ({
-    value: c.id,
-    label: `${c.fullName} — ${c.document}`,
-  }));
 
   const inputCls = "w-full px-3 py-2.5 rounded-xl text-sm text-white outline-none transition-colors bg-page-input border border-border-medium";
 
@@ -349,39 +342,12 @@ export function VehicleWizardModal({
           {/* S3A — Buscar cliente existente */}
           {step === "s3a" && (
             <>
-              <div className="mb-3 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-dim" />
-                <input
-                  className={`${inputCls} pl-9`}
-                  value={clientSearch}
-                  onChange={(e) => { setClientSearch(e.target.value); setSelectedClientId(""); }}
-                  placeholder="Filtrar por nombre o documento..."
-                />
-              </div>
-              <CustomSelect
+              <ClientPicker
+                clients={clients}
                 value={selectedClientId}
-                onChange={(v) => setSelectedClientId(v === "" ? "" : v as number)}
-                options={[{ value: "", label: "Seleccionar cliente..." }, ...clientOptions]}
-                placeholder="Seleccionar cliente..."
+                onChange={setSelectedClientId}
+                autoFocus
               />
-              {selectedClientId !== "" && (
-                <div className="mt-3 p-3 rounded-xl bg-ok-dim border border-ok/20">
-                  {(() => {
-                    const c = clients.find((x) => x.id === selectedClientId);
-                    return c ? (
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 bg-primary text-primary-foreground">
-                          {c.fullName.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-white">{c.fullName}</p>
-                          <p className="text-xs text-text-muted">{c.document}{c.phone ? ` · ${c.phone}` : ""}</p>
-                        </div>
-                      </div>
-                    ) : null;
-                  })()}
-                </div>
-              )}
               <NoticeBox notice={error} className="mt-3" />
               <button onClick={handleS3aNext}
                 className={`w-full mt-5 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer flex items-center justify-center gap-2 ${btnPrimaryCls}`}>

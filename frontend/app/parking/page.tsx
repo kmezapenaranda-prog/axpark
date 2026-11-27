@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesSearch as textMatches } from "@/lib/search";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { downloadReceipt, type ActiveVehicle } from "@/lib/api";
@@ -259,7 +260,7 @@ export default function ParkingPage() {
 
   const q = search.trim().toLowerCase();
   const filteredVehicles = q
-    ? vehicles.filter((v) => v.plate.toLowerCase().includes(q))
+    ? vehicles.filter((v) => textMatches(q, [v.plate]))
     : vehicles;
   const alertVehicles = vehicles.filter((v) => v.excessiveTimeAlert);
 

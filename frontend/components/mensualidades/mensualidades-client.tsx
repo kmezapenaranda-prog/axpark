@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesSearch as textMatches } from "@/lib/search";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { downloadReceipt, type Membership } from "@/lib/api";
@@ -120,9 +121,7 @@ export function MensualidadesClient() {
     if (activeTab === "proximas" && !expiring.some((e) => e.id === m.id)) return false;
     if (companyFilter && m.company !== companyFilter) return false;
     if (q) {
-      const matches =
-        m.vehicle?.plate?.toLowerCase().includes(q) ||
-        m.client?.fullName?.toLowerCase().includes(q);
+      const matches = textMatches(q, [m.vehicle?.plate, m.client?.fullName, m.client?.document, m.company]);
       if (!matches) return false;
     }
     return true;

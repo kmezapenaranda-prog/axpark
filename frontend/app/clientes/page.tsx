@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesSearch as textMatches } from "@/lib/search";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Client, CreateClientDto, UpdateClientDto } from "@/lib/api";
@@ -45,8 +46,7 @@ export default function ClientesPage() {
   const q = search.trim().toLowerCase();
   const filteredClients = clients.filter((c) => {
     // Teléfono y correo son opcionales: pueden venir vacíos (null) desde la API.
-    const matchesSearch = !q ||
-      [c.fullName, c.document, c.phone, c.email].some((field) => (field ?? "").toLowerCase().includes(q));
+    const matchesSearch = textMatches(q, [c.fullName, c.document, c.phone, c.email]);
     const matchesStatus = !statusFilter || c.status === statusFilter;
     return matchesSearch && matchesStatus;
   });

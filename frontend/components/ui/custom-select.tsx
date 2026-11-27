@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
+import { matchesSearch } from "@/lib/search";
+
+/** Con más opciones que esto, la lista trae su propio buscador. */
+const SEARCH_THRESHOLD = 8;
 
 export interface SelectOption {
   value: number | string;
@@ -24,6 +28,8 @@ export function CustomSelect({
   disabled = false,
 }: CustomSelectProps) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchable = options.length > SEARCH_THRESHOLD;
   // Dónde cabe la lista: hacia abajo o hacia arriba, y cuánto alto tiene disponible.
   const [placement, setPlacement] = useState<{ up: boolean; maxHeight: number }>({ up: false, maxHeight: 220 });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,11 +54,11 @@ export function CustomSelect({
         break;
       }
     }
-    const wanted = Math.min(220, options.length * 42 + 8);
+    const wanted = Math.min(220, options.length * 42 + 8 + (options.length > SEARCH_THRESHOLD ? 52 : 0));
     const below = bottom - rect.bottom - 10;
     const above = rect.top - top - 10;
     const up = below < wanted && above > below;
-    setPlacement({ up, maxHeight: Math.max(120, Math.min(220, up ? above : below)) });
+    setPlacement({ up, maxHeight: Math.max(160, Math.min(options.length > SEARCH_THRESHOLD ? 300 : 220, up ? above : below)) });
   }
 
   useEffect(() => {
@@ -81,6 +87,7 @@ export function CustomSelect({
   }, [open]);
 
   const selected = options.find((o) => o.value === value);
+  const visible = searchable && query ? options.filter((o) => o.value !== "" && matchesSearch(query, [o.label])) : options;
 
   return (
     <div ref={containerRef} className="relative">
@@ -90,7 +97,7 @@ export function CustomSelect({
         disabled={disabled}
         onClick={() => {
           if (disabled) return;
-          if (!open) computePlacement();
+          if (!open) { computePlacement(); setQuery(""); }
           setOpen((v) => !v);
         }}
         className="w-full px-3 py-2.5 rounded-xl text-sm flex items-center justify-between gap-2 cursor-pointer outline-none transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -123,7 +130,33 @@ export function CustomSelect({
             boxShadow: "0 16px 48px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.2)",
           }}
         >
-          {options.map((opt) => {
+          {searchable && (
+            <div className="sticky top-0 p-2 border-b" style={{ background: "var(--bg-modal)", borderColor: "var(--border-soft)" }}>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none" style={{ color: "var(--text-dim)" }} />
+                <input
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const first = visible.find((o) => o.value !== "");
+                      if (first) { onChange(first.value); setOpen(false); }
+                    }
+                  }}
+                  placeholder="Escribe para buscar…"
+                  aria-label="Buscar en la lista"
+                  className="w-full pl-8 pr-2 py-2 rounded-lg text-sm outline-none"
+                  style={{ background: "var(--bg-input)", color: "var(--text-primary)", border: "1px solid var(--border-medium)" }}
+                />
+              </div>
+            </div>
+          )}
+          {visible.length === 0 && (
+            <p className="px-3 py-3 text-sm" style={{ color: "var(--text-muted)" }}>Sin resultados para &quot;{query.trim()}&quot;</p>
+          )}
+          {visible.map((opt) => {
             const isSelected = opt.value === value;
             const isEmpty = opt.value === "";
             return (

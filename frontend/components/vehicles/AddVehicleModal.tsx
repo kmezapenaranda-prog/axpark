@@ -12,7 +12,8 @@ import {
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NoticeBox } from "@/components/ui/notice-box";
 import { describeSubmitError, errorNotice, type SubmitNotice } from "@/lib/submit-error";
-import { Car, Loader2, Plus, Search } from "lucide-react";
+import { Car, Loader2, Plus } from "lucide-react";
+import { ClientPicker } from "@/components/clients/client-picker";
 
 const VEHICLE_TYPE_OPTIONS = [
   { value: "car", label: "Carro" },
@@ -49,7 +50,6 @@ export function AddVehicleModal({
 }) {
   const createVehicleMutation = useCreateVehicle(tenantId);
 
-  const [clientSearch, setClientSearch] = useState("");
   const [clientId, setClientId] = useState<number | "">("");
   const [plate, setPlate] = useState("");
   const [type, setType] = useState<"car" | "moto" | "truck">("car");
@@ -59,14 +59,6 @@ export function AddVehicleModal({
 
   const saving = createVehicleMutation.isPending;
 
-  const filteredClients = clients.filter((c) => {
-    const q = clientSearch.toLowerCase();
-    return !q || c.fullName.toLowerCase().includes(q) || c.document.includes(q);
-  });
-  const clientOptions = filteredClients.map((c) => ({
-    value: c.id,
-    label: `${c.fullName} — ${c.document}`,
-  }));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -107,20 +99,11 @@ export function AddVehicleModal({
           <div>
             <label className="block text-xs font-semibold mb-1.5 text-text-secondary">Propietario</label>
             <p className="text-xs text-text-muted mb-2">Opcional — déjalo vacío para un vehículo ocasional</p>
-            <div className="mb-2 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-dim" />
-              <input
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm text-white outline-none transition duration-200 bg-page-input border border-border-medium focus:border-primary"
-                value={clientSearch}
-                onChange={(e) => { setClientSearch(e.target.value); setClientId(""); }}
-                placeholder="Filtrar por nombre o documento..."
-              />
-            </div>
-            <CustomSelect
+            <ClientPicker
+              clients={clients}
               value={clientId}
-              onChange={(v) => setClientId(v === "" ? "" : v as number)}
-              options={[{ value: "", label: "Sin propietario (ocasional)" }, ...clientOptions]}
-              placeholder="Sin propietario (ocasional)"
+              onChange={setClientId}
+              noneLabel="Sin propietario (ocasional)"
             />
           </div>
 

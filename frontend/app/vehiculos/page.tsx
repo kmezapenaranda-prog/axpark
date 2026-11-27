@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesSearch as textMatches } from "@/lib/search";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type Vehicle } from "@/lib/api";
@@ -57,13 +58,8 @@ export default function VehiculosPage() {
   }
 
   const matchesSearch = (v: Vehicle) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (
-      v.plate.toLowerCase().includes(q) ||
-      (v.client?.fullName ?? "").toLowerCase().includes(q) ||
-      (v.brand ?? "").toLowerCase().includes(q)
-    );
+    // Sin tildes ni mayúsculas, y cada palabra puede estar en cualquier campo.
+    return textMatches(search, [v.plate, v.client?.fullName, v.client?.document, v.brand, v.color]);
   };
 
   const registered = vehicles.filter((v) => v.client != null);
