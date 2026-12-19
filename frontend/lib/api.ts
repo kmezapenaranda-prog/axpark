@@ -473,6 +473,8 @@ export interface ActiveVehicle {
   currentMinutes: number;
   duration: string;
   estimatedCost: number;
+  /** Tiene mensualidad vigente: no paga al salir. */
+  coveredByMembership?: boolean;
   excessiveTimeAlert: boolean;
 }
 

@@ -40,11 +40,22 @@ function elapsedTime(entryTime: string): string {
 }
 
 function formatTime(dateStr: string): string {
-  return parseColombianDate(dateStr).toLocaleTimeString("es-CO", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  const date = parseColombianDate(dateStr);
+  const time = date.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hour12: true });
+  // Si entró otro día, se dice: "02:09 p. m." solo confunde cuando fue ayer.
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const daysAgo = Math.round((day(new Date()) - day(date)) / 86_400_000);
+  if (daysAgo === 0) return time;
+  if (daysAgo === 1) return `Ayer ${time}`;
+  return `${date.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit" })} ${time}`;
+}
+
+/** Costo estimado; con mensualidad vigente no se cobra. */
+function CostLabel({ v, className }: { v: ActiveVehicle; className: string }) {
+  if (v.coveredByMembership) {
+    return <span className={`${className} text-primary`}>Mensualidad</span>;
+  }
+  return <span className={`${className} text-ok`}>{formatCOP(v.estimatedCost)}</span>;
 }
 
 function formatCOP(value: number): string {
@@ -119,7 +130,7 @@ function ExitDrawer({
             </div>
             <div className="flex justify-between items-center pt-2 border-t border-border-soft">
               <span className="text-xs font-semibold text-text-muted">Cobro estimado</span>
-              <span className="text-base font-bold text-ok">{formatCOP(vehicle.estimatedCost)}</span>
+              <CostLabel v={vehicle} className="text-base font-bold" />
             </div>
           </div>
 
@@ -561,7 +572,7 @@ export default function ParkingPage() {
                         </span>
                       </td>
                       <td className="px-5 py-4">
-                        <span className="text-sm font-semibold text-ok">{formatCOP(v.estimatedCost)}</span>
+                        <CostLabel v={v} className="text-sm font-semibold" />
                       </td>
                       <td className="px-5 py-4">
                         <button
@@ -601,7 +612,7 @@ export default function ParkingPage() {
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-xs font-semibold uppercase tracking-wider text-text-dim">Costo estimado</span>
-                      <span className="text-sm font-semibold text-right text-ok">{formatCOP(v.estimatedCost)}</span>
+                      <CostLabel v={v} className="text-sm font-semibold text-right" />
                     </div>
                   </div>
                   <button

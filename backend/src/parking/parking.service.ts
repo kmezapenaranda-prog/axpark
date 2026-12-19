@@ -279,12 +279,18 @@ export class ParkingService {
     const vehicleMap = new Map(vehicles.map((v) => [v.plate, v]));
     const settings = await this.settingsService.get(tenantId);
     const now = Date.now();
+    // Mismo criterio que al cobrar la salida: con mensualidad vigente no se cobra,
+    // así que el costo estimado tiene que ser 0 (antes mostraba tarifa normal).
+    const memberships = await Promise.all(
+      entries.map((e) => this.membershipsService.getStatusByPlate(e.plate, tenantId)),
+    );
 
-    return entries.map((e) => {
+    return entries.map((e, i) => {
       const vehicle = vehicleMap.get(e.plate);
       const vehicleType = e.vehicleType ?? vehicle?.type ?? 'car';
       const currentMinutes = Math.floor((now - e.entryTime.getTime()) / 60000);
-      const estimatedCost = settings ? calculateFare(currentMinutes, vehicleType, settings) : 0;
+      const coveredByMembership = memberships[i].status === 'ACTIVE';
+      const estimatedCost = coveredByMembership || !settings ? 0 : calculateFare(currentMinutes, vehicleType, settings);
       return {
         id: e.id,
         plate: e.plate,
@@ -293,6 +299,7 @@ export class ParkingService {
         currentMinutes,
         duration: formatDuration(currentMinutes),
         estimatedCost,
+        coveredByMembership,
         excessiveTimeAlert: currentMinutes >= EXCESSIVE_TIME_ALERT_MINUTES,
       };
     });
