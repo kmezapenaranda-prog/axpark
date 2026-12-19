@@ -486,6 +486,7 @@ export async function registerVehicleEntry(
   tenantId: number,
   plate: string,
   vehicleType: "car" | "moto",
+  details?: { brand?: string; color?: string },
 ): Promise<{
   id: number;
   plate: string;
@@ -496,7 +497,7 @@ export async function registerVehicleEntry(
   const res = await apiFetch(`/parking/entry`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ tenantId, plate, vehicleType }),
+    body: JSON.stringify({ tenantId, plate, vehicleType, ...details }),
   });
   await ensureOk(res, "Error al registrar entrada");
   return res.json();

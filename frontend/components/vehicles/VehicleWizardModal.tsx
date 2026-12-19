@@ -126,8 +126,11 @@ export function VehicleWizardModal({
   const updateVehicleMutation = useUpdateVehicle(tenantId);
   const createClientMutation = useCreateClient(tenantId);
 
-  const [step, setStep]               = useState<ModalStep>("s1");
-  const [totalSteps, setTotalSteps]   = useState<number | null>(null);
+  // Si ya tiene marca y color (p. ej. entrada manual completa) no hay nada que "actualizar":
+  // se va directo a registrar la mensualidad, sin la pregunta inicial.
+  const skipIntro = !!vehicle.brand && !!vehicle.color;
+  const [step, setStep]               = useState<ModalStep>(skipIntro ? "s2b" : "s1");
+  const [totalSteps, setTotalSteps]   = useState<number | null>(skipIntro ? 3 : null);
   const [step3Variant, setStep3Variant] = useState<"s3a" | "s3b" | null>(null);
 
   const [brand, setBrand]           = useState(initBrand(vehicle));
@@ -153,7 +156,7 @@ export function VehicleWizardModal({
 
   function goBack() {
     setError(null);
-    if (step === "s2a" || step === "s2b") { setStep("s1"); return; }
+    if (step === "s2a" || step === "s2b") { if (!skipIntro) setStep("s1"); return; }
     if (step === "s3a" || step === "s3b") { setStep("s2b"); return; }
     if (step === "s4" && step3Variant) setStep(step3Variant);
   }
@@ -230,8 +233,8 @@ export function VehicleWizardModal({
   };
 
   const { title, sub } = stepTitles[step];
-  const currentNum = stepNumber(step);
-  const canGoBack = step !== "s1";
+  const currentNum = stepNumber(step) - (skipIntro ? 1 : 0);
+  const canGoBack = step !== "s1" && !(skipIntro && step === "s2b");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"

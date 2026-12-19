@@ -80,6 +80,7 @@ export class ParkingService {
     plate: string,
     requestedType?: 'car' | 'moto',
     detectedAt?: Date,
+    details?: { brand?: string | null; color?: string | null },
   ): Promise<Entry & { action: string }> {
     const normalized = plate.toUpperCase();
     if (detectedAt) {
@@ -114,6 +115,8 @@ export class ParkingService {
             plate: normalized,
             type: chosenType ?? detectTypeFromPlate(normalized),
             clientId: null,
+            brand: details?.brand?.trim() || null,
+            color: details?.color?.trim() || null,
           }),
         );
       } catch (error) {
@@ -122,6 +125,12 @@ export class ParkingService {
         vehicle = await this.vehicleRepo.findOne({ where: { tenantId, plate: normalized }, withDeleted: true });
         if (!vehicle) throw error;
       }
+    } else if (details && ((details.brand && !vehicle.brand) || (details.color && !vehicle.color))) {
+      // Vehículo ya conocido sin marca o color: se completan con lo que anotó el operador.
+      await this.vehicleRepo.update(vehicle.id, {
+        ...(details.brand && !vehicle.brand && { brand: details.brand.trim() }),
+        ...(details.color && !vehicle.color && { color: details.color.trim() }),
+      });
     }
     let entry: Entry;
     try {

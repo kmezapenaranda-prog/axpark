@@ -28,7 +28,8 @@ export class ParkingController {
   ) {
     const fromDetector = user.sub === 0 && user.email.startsWith('detector:');
     const detectedAt = fromDetector && dto.detectedAt ? new Date(dto.detectedAt) : undefined;
-    return this.parkingService.registerEntry(tenantId, dto.plate, dto.vehicleType, detectedAt);
+    const details = fromDetector ? undefined : { brand: dto.brand, color: dto.color };
+    return this.parkingService.registerEntry(tenantId, dto.plate, dto.vehicleType, detectedAt, details);
   }
 
   @Post('exit')

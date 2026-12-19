@@ -9,6 +9,7 @@ import { BrandIcon } from "@/components/brand-logo";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
 const NO_SIDEBAR_ROUTES = ["/login"];
+const SIDEBAR_KEY = "axpark-sidebar-expanded";
 /** Secciones solo para el admin del negocio (el operador no debe verlas ni escribiendo la URL). */
 const BUSINESS_ADMIN_ONLY = ["/tarifas", "/reportes", "/usuarios"];
 
@@ -27,6 +28,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth();
   const isLoginRoute = NO_SIDEBAR_ROUTES.includes(pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Panel de escritorio desplegado o recogido; se recuerda entre visitas.
+  // (El panel solo se pinta con sesión cargada, ya en el navegador: leerlo aquí no
+  // desajusta la hidratación.)
+  const [sidebarExpanded, setSidebarExpanded] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try { return localStorage.getItem(SIDEBAR_KEY) === "1"; } catch { return false; }
+  });
+  function toggleSidebar() {
+    setSidebarExpanded((v) => {
+      const next = !v;
+      try { localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0"); } catch { /* sin almacenamiento */ }
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (loading) return;
@@ -64,7 +79,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen">
-      <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <Sidebar
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        expanded={sidebarExpanded}
+        onToggleExpanded={toggleSidebar}
+      />
 
       {/* Overlay móvil: cierra el drawer al tocar fuera */}
       <AnimatePresence>
@@ -82,7 +102,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <div className="flex-1 min-w-0 lg:ml-[76px] min-h-screen flex flex-col">
+      <div
+        className={`flex-1 min-w-0 min-h-screen flex flex-col transition-[margin] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          sidebarExpanded ? "lg:ml-[240px]" : "lg:ml-[76px]"
+        }`}
+      >
         {/* Topbar móvil con botón hamburguesa */}
         <header className="lg:hidden sticky top-0 z-20 flex items-center gap-3 px-4 py-3 material-bar backdrop-blur-xl backdrop-saturate-150 border-b border-border-soft">
           <button

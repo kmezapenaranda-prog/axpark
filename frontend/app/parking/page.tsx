@@ -12,6 +12,10 @@ import { describeSubmitError, isUnconfirmed, type SubmitNotice } from "@/lib/sub
 import { LogOut, LogIn, Loader2, AlertCircle, CheckCircle2, Search, Car, Clock, X, Receipt, TriangleAlert } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Sheet } from "@/components/ui/sheet";
+import { BRANDS, COLORS } from "@/components/vehicles/config";
+
+interface EntryDetails { brand: string; brandCustom: string; color: string; colorCustom: string }
+const EMPTY_DETAILS: EntryDetails = { brand: "", brandCustom: "", color: "", colorCustom: "" };
 
 const ENTRY_TYPE_OPTIONS = [
   { value: "car", label: "Carro" },
@@ -145,6 +149,8 @@ function EntryDrawer({
   onPlateChange,
   vehicleType,
   onVehicleTypeChange,
+  details,
+  onDetailsChange,
   onClose,
   onConfirm,
   loading,
@@ -154,6 +160,8 @@ function EntryDrawer({
   onPlateChange: (v: string) => void;
   vehicleType: "car" | "moto";
   onVehicleTypeChange: (v: "car" | "moto") => void;
+  details: EntryDetails;
+  onDetailsChange: (d: EntryDetails) => void;
   onClose: () => void;
   onConfirm: () => void;
   loading: boolean;
@@ -206,6 +214,51 @@ function EntryDrawer({
             />
           </div>
 
+          {/* Marca y color: así el vehículo queda completo y al asignarle mensualidad
+              no hay que volver a preguntarlos. */}
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-text-dim">Marca</label>
+              <div className="mt-2">
+                <CustomSelect
+                  value={details.brand}
+                  onChange={(v) => onDetailsChange({ ...details, brand: String(v) })}
+                  options={[{ value: "", label: "Sin indicar" }, ...BRANDS.map((b) => ({ value: b, label: b }))]}
+                  placeholder="Sin indicar"
+                />
+              </div>
+              {details.brand === "Otra" && (
+                <input
+                  value={details.brandCustom}
+                  onChange={(e) => onDetailsChange({ ...details, brandCustom: e.target.value })}
+                  placeholder="Escribe la marca"
+                  maxLength={50}
+                  className="mt-2 w-full px-3 py-2.5 rounded-xl text-sm text-white outline-none border border-border-medium bg-page-input"
+                />
+              )}
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-text-dim">Color</label>
+              <div className="mt-2">
+                <CustomSelect
+                  value={details.color}
+                  onChange={(v) => onDetailsChange({ ...details, color: String(v) })}
+                  options={[{ value: "", label: "Sin indicar" }, ...COLORS.map((c) => ({ value: c, label: c }))]}
+                  placeholder="Sin indicar"
+                />
+              </div>
+              {details.color === "Otro" && (
+                <input
+                  value={details.colorCustom}
+                  onChange={(e) => onDetailsChange({ ...details, colorCustom: e.target.value })}
+                  placeholder="Escribe el color"
+                  maxLength={30}
+                  className="mt-2 w-full px-3 py-2.5 rounded-xl text-sm text-white outline-none border border-border-medium bg-page-input"
+                />
+              )}
+            </div>
+          </div>
+
           <NoticeBox notice={notice} className="mt-4" />
         </div>
 
@@ -248,6 +301,7 @@ export default function ParkingPage() {
   const [entryOpen, setEntryOpen] = useState(false);
   const [entryPlate, setEntryPlate] = useState("");
   const [entryType, setEntryType] = useState<"car" | "moto">("car");
+  const [entryDetails, setEntryDetails] = useState<EntryDetails>(EMPTY_DETAILS);
   const [entryNotice, setEntryNotice] = useState<SubmitNotice | null>(null);
   const [entrySuccess, setEntrySuccess] = useState<string | null>(null);
   const [exitReceipt, setExitReceipt] = useState<{ plate: string; url: string; amount: number; duration: string } | null>(null);
@@ -269,10 +323,15 @@ export default function ParkingPage() {
     if (!plate) return;
     setEntryNotice(null);
     try {
-      const result = await registerEntryMutation.mutateAsync({ plate, vehicleType: entryType });
+      const brand = entryDetails.brand === "Otra" ? entryDetails.brandCustom.trim() : entryDetails.brand;
+      const color = entryDetails.color === "Otro" ? entryDetails.colorCustom.trim() : entryDetails.color;
+      const result = await registerEntryMutation.mutateAsync({
+        plate, vehicleType: entryType, brand: brand || undefined, color: color || undefined,
+      });
       setEntryOpen(false);
       setEntryPlate("");
       setEntryType("car");
+      setEntryDetails(EMPTY_DETAILS);
       setEntrySuccess(`${result.plate} · ${entryActionLabel[result.action] ?? result.action}`);
     } catch (err: unknown) {
       setEntryNotice(describeSubmitError(err));
@@ -326,7 +385,7 @@ export default function ParkingPage() {
             <span className="text-xs text-ok">En vivo · 10s</span>
           </div>
           <button
-            onClick={() => { setEntryNotice(null); setEntryPlate(""); setEntryType("car"); setEntryOpen(true); }}
+            onClick={() => { setEntryNotice(null); setEntryPlate(""); setEntryType("car"); setEntryDetails(EMPTY_DETAILS); setEntryOpen(true); }}
             className="ml-auto flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer text-white bg-ok hover:opacity-90 transition-opacity"
           >
             <LogIn className="w-4 h-4" />
@@ -585,6 +644,8 @@ export default function ParkingPage() {
           }}
           vehicleType={entryType}
           onVehicleTypeChange={setEntryType}
+          details={entryDetails}
+          onDetailsChange={setEntryDetails}
           onClose={() => { if (!entryLoading) { setEntryOpen(false); setEntryNotice(null); } }}
           onConfirm={handleEntry}
           loading={entryLoading}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
 import { useAuth } from "@/components/auth-provider";
-import { Building, LayoutGrid, CircleParking, Users, Car, Calendar, DollarSign, BarChart3, UserPlus, Sun, Moon, LogOut, X, KeyRound } from "lucide-react";
+import { Building, LayoutGrid, CircleParking, Users, Car, Calendar, DollarSign, BarChart3, UserPlus, Sun, Moon, LogOut, X, KeyRound, Menu } from "lucide-react";
 import { ChangePasswordDialog } from "@/components/users/change-password-dialog";
 import { BrandIcon } from "@/components/brand-logo";
 import { MotionConfig, motion, type PanInfo } from "motion/react";
@@ -80,7 +80,18 @@ const navItems: { href: string; label: string; roles: Role[]; icon: React.ReactN
   },
 ];
 
-export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
+export function Sidebar({
+  open = false,
+  onClose,
+  expanded = false,
+  onToggleExpanded,
+}: {
+  open?: boolean;
+  onClose?: () => void;
+  /** Panel de escritorio desplegado (iconos + nombres). */
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
+}) {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -97,23 +108,44 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
 
   return (
     <>
-      {/* Rail — desktop */}
-      <aside className="hidden lg:flex fixed left-0 top-0 h-full w-[76px] flex-col items-center py-5 z-40 bg-page-sidebar border-r border-border-soft">
-        <BrandIcon className="w-10 h-10 mb-6" />
+      {/* Panel — desktop. Como en YouTube: el botón de menú lo despliega (iconos + nombres)
+          o lo recoge (solo iconos). La preferencia se recuerda. */}
+      <aside
+        className={`hidden lg:flex fixed left-0 top-0 h-full flex-col py-4 z-40 bg-page-sidebar border-r border-border-soft transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          expanded ? "w-[240px]" : "w-[76px]"
+        }`}
+      >
+        <div className={`flex items-center gap-2 mb-5 ${expanded ? "px-4" : "flex-col px-2.5"}`}>
+          <button
+            onClick={onToggleExpanded}
+            title={expanded ? "Recoger menú" : "Desplegar menú"}
+            aria-label={expanded ? "Recoger menú" : "Desplegar menú"}
+            aria-expanded={expanded}
+            className="p-2.5 rounded-[10px] text-text-secondary hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer"
+          >
+            <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
+          </button>
+          <div className={`flex items-center gap-2 ${expanded ? "" : "mt-1"}`}>
+            <BrandIcon className={expanded ? "w-8 h-8" : "w-10 h-10"} />
+            {expanded && (
+              <span className="font-bold text-base whitespace-nowrap">
+                <span className="text-primary">Ax</span><span className="text-text-primary">Park</span>
+              </span>
+            )}
+          </div>
+        </div>
 
-        <nav className="flex-1 flex flex-col items-stretch gap-1 w-full px-2.5">
+        <nav className="flex-1 flex flex-col items-stretch gap-1 w-full px-2.5 overflow-y-auto overflow-x-hidden">
           {visibleNavItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                title={item.label}
-                className={`relative flex items-center justify-center px-2.5 py-2.5 rounded-[10px] transition-colors duration-150 ${
-                  isActive
-                    ? "text-primary"
-                    : "text-text-secondary hover:text-text-primary hover:bg-page-subtle"
-                }`}
+                title={expanded ? undefined : item.label}
+                className={`relative flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm font-medium transition-colors duration-150 ${
+                  expanded ? "justify-start" : "justify-center"
+                } ${isActive ? "text-primary" : "text-text-secondary hover:text-text-primary hover:bg-page-subtle"}`}
               >
                 {isActive && (
                   <motion.span
@@ -124,7 +156,8 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
                     <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-full bg-primary" />
                   </motion.span>
                 )}
-                <span className="relative">{item.icon}</span>
+                <span className="relative flex-shrink-0">{item.icon}</span>
+                {expanded && <span className="relative truncate">{item.label}</span>}
               </Link>
             );
           })}
@@ -134,35 +167,44 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
           <button
             onClick={toggle}
             title={isLight ? "Modo oscuro" : "Modo claro"}
-            className="flex items-center justify-center px-2.5 py-2.5 rounded-[10px] text-text-secondary hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer"
+            className={`flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm text-text-secondary hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer ${expanded ? "justify-start" : "justify-center"}`}
           >
-            {isLight ? <Moon className="w-[18px] h-[18px]" strokeWidth={1.75} /> : <Sun className="w-[18px] h-[18px]" strokeWidth={1.75} />}
+            {isLight ? <Moon className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} /> : <Sun className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />}
+            {expanded && <span className="truncate">{isLight ? "Modo oscuro" : "Modo claro"}</span>}
           </button>
           <div
             title={session ? `${session.user.fullName} · ${ROLE_LABELS[session.user.role] ?? session.user.role}` : "Invitado"}
-            className="flex items-center justify-center py-1.5"
+            className={`flex items-center gap-3 py-1.5 ${expanded ? "px-2" : "justify-center"}`}
           >
             <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 bg-primary text-primary-foreground">
               {session ? session.user.fullName.charAt(0).toUpperCase() : "?"}
             </div>
+            {expanded && (
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate text-text-primary">{session ? session.user.fullName : "Invitado"}</p>
+                <p className="text-xs truncate text-text-muted">{session ? ROLE_LABELS[session.user.role] ?? session.user.role : ""}</p>
+              </div>
+            )}
           </div>
           {session && (
             <button
               onClick={() => setPasswordOpen(true)}
               title="Cambiar mi contraseña"
               aria-label="Cambiar mi contraseña"
-              className="flex items-center justify-center px-2.5 py-2.5 rounded-[10px] text-text-muted hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer"
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm text-text-muted hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer ${expanded ? "justify-start" : "justify-center"}`}
             >
-              <KeyRound className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <KeyRound className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />
+              {expanded && <span className="truncate">Cambiar contraseña</span>}
             </button>
           )}
           {session && (
             <button
               onClick={handleLogout}
               title="Cerrar sesión"
-              className="flex items-center justify-center px-2.5 py-2.5 rounded-[10px] text-text-muted hover:text-destructive hover:bg-danger-dim transition-colors duration-150 cursor-pointer"
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm text-text-muted hover:text-destructive hover:bg-danger-dim transition-colors duration-150 cursor-pointer ${expanded ? "justify-start" : "justify-center"}`}
             >
-              <LogOut className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <LogOut className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />
+              {expanded && <span className="truncate">Cerrar sesión</span>}
             </button>
           )}
         </div>

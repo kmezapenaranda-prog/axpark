@@ -1,7 +1,8 @@
 "use client";
 
 import type { Vehicle } from "@/lib/api";
-import { UserPlus, CircleMinus } from "lucide-react";
+import Link from "next/link";
+import { UserPlus, CircleMinus, CalendarPlus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { vehicleTypeLabel, vehicleStatusConfig, membershipStatusConfig, formatDate } from "./config";
 
@@ -48,8 +49,19 @@ function VehicleMembershipBadge({ v }: { v: Vehicle }) {
 }
 
 function VehicleActions({ v, onAssign, onDelete }: { v: Vehicle; onAssign: (v: Vehicle) => void; onDelete: (v: Vehicle) => void }) {
+  // Con propietario ya no se "asigna": si le falta mensualidad, se ofrece crearla directo.
+  const hasOwner = v.client != null;
+  const needsMembership = hasOwner && v.membership?.status !== "active";
   return (
     <>
+      {needsMembership && (
+        <Link href={`/mensualidades?vehicleId=${v.id}`}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition duration-200 bg-primary-dim border border-primary/30 text-primary hover:bg-primary/20">
+          <CalendarPlus className="w-4 h-4" />
+          Mensualidad
+        </Link>
+      )}
+      {!hasOwner && (
       <button onClick={() => onAssign(v)}
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition duration-200 bg-page-subtle border border-border-medium text-text-muted"
         onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--bg-input)"; e.currentTarget.style.color = "var(--text-secondary)"; }}
@@ -57,6 +69,7 @@ function VehicleActions({ v, onAssign, onDelete }: { v: Vehicle; onAssign: (v: V
         <UserPlus className="w-4 h-4" />
         Asignar
       </button>
+      )}
       <button onClick={() => onDelete(v)} title="Desactivar vehículo"
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors duration-200 bg-danger-dim border border-destructive/20 text-destructive hover:bg-destructive/20 hover:border-destructive/40">
         <CircleMinus className="w-4 h-4" />

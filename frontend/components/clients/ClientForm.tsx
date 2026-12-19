@@ -115,7 +115,7 @@ export function ClientForm({ mode, initialData, onSubmit, onCancel, loading }: C
 
   if (mode === "edit") {
     return (
-      <DialogContent className="sm:max-w-lg border-0 p-0 overflow-hidden bg-modal backdrop-blur-xl border border-border-medium">
+      <DialogContent className="sm:max-w-lg border-0 p-0 overflow-hidden bg-page-modal backdrop-blur-xl border border-border-medium">
         <div className="h-1 w-full bg-primary" />
         <div className="p-6">
           <DialogHeader className="mb-5">
@@ -193,7 +193,7 @@ export function ClientForm({ mode, initialData, onSubmit, onCancel, loading }: C
   }
 
   return (
-    <DialogContent className="sm:max-w-lg border-0 p-0 overflow-hidden bg-modal backdrop-blur-xl border border-border-medium">
+    <DialogContent className="sm:max-w-lg border-0 p-0 overflow-hidden bg-page-modal backdrop-blur-xl border border-border-medium">
       <div className="h-1 w-full bg-primary" />
       <div className="p-6">
         {/* Step indicator */}

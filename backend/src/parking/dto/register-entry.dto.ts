@@ -25,4 +25,15 @@ export class RegisterEntryDto {
   @IsOptional()
   @IsISO8601({ strict: true }, { message: 'detectedAt debe ser una fecha ISO 8601' })
   detectedAt?: string;
+
+  /** Marca y color: solo en la entrada manual (el detector no los conoce). */
+  @IsOptional()
+  @IsString()
+  @Length(1, 50)
+  brand?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 30)
+  color?: string;
 }

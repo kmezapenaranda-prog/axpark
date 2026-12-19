@@ -18,8 +18,8 @@ export function useActiveVehicles(tenantId: number | undefined) {
 export function useRegisterVehicleEntry(tenantId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ plate, vehicleType }: { plate: string; vehicleType: "car" | "moto" }) =>
-      registerVehicleEntry(tenantId, plate, vehicleType),
+    mutationFn: ({ plate, vehicleType, brand, color }: { plate: string; vehicleType: "car" | "moto"; brand?: string; color?: string }) =>
+      registerVehicleEntry(tenantId, plate, vehicleType, { brand, color }),
     onSuccess: () => invalidateAfter(queryClient, "registerVehicleEntry", tenantId),
   });
 }
