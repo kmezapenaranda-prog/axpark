@@ -29,7 +29,7 @@ export function NoticeBox({
   if (!notice) return null;
   return (
     <p
-      className={`text-xs px-3 py-2 rounded-lg ${className}`}
+      className={`enter-soft text-xs px-3 py-2 rounded-lg ${className}`}
       style={toneStyle[notice.tone]}
     >
       {notice.message}

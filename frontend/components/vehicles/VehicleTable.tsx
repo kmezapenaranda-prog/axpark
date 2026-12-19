@@ -56,7 +56,7 @@ function VehicleActions({ v, onAssign, onDelete }: { v: Vehicle; onAssign: (v: V
     <>
       {needsMembership && (
         <Link href={`/mensualidades?vehicleId=${v.id}`}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition duration-200 bg-primary-dim border border-primary/30 text-primary hover:bg-primary/20">
+          className="press flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer bg-primary-dim border border-primary/30 text-primary hover:bg-primary/20">
           <CalendarPlus className="w-4 h-4" />
           Mensualidad
         </Link>

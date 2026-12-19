@@ -68,7 +68,7 @@ export function CajaSection({ onGenerate, loading, report, error }: CajaSectionP
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl text-sm bg-danger-dim border border-destructive/30 text-destructive">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm bg-danger-dim border border-destructive/30 text-destructive">
           {error}
         </div>
       )}
@@ -87,7 +87,7 @@ export function CajaSection({ onGenerate, loading, report, error }: CajaSectionP
           </div>
 
           {/* Summary cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <div className="stagger grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             <StatCard label="Vehículos totales" value={String(report.totalVehiculos)} accent="var(--primary)" loading={false} />
             <StatCard label="Visitantes" value={String(report.visitantes)} accent="var(--text-secondary)" loading={false} sub="Sin mensualidad" />
             <StatCard label="Mensualidades" value={String(report.mensualidades)} accent="var(--ok)" loading={false} sub="Con mensualidad activa" />

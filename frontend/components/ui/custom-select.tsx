@@ -120,7 +120,7 @@ export function CustomSelect({
       {/* Dropdown */}
       {open && (
         <div
-          className={`absolute left-0 right-0 rounded-xl overflow-hidden animate-in ${placement.up ? "bottom-full mb-1.5" : "mt-1.5"}`}
+          className={`absolute left-0 right-0 rounded-xl overflow-hidden ${placement.up ? "animate-in-up bottom-full mb-1.5" : "animate-in mt-1.5"}`}
           style={{
             background: "var(--bg-modal)",
             border: "1px solid var(--border-medium)",

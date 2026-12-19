@@ -8,7 +8,7 @@ export interface VehicleStatsData {
 
 export function VehicleStats({ stats }: { stats: VehicleStatsData }) {
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+    <div className="stagger grid grid-cols-3 gap-2 sm:gap-4 mb-6">
       {[
         { label: "Registrados",     value: stats.registered,     color: "var(--primary)" },
         { label: "Visitantes",      value: stats.visitors,       color: "var(--text-secondary)" },

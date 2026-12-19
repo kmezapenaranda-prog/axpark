@@ -401,7 +401,7 @@ export default function ParkingPage() {
 
       {/* Éxito registro entrada */}
       {entrySuccess && (
-        <div className="mb-6 p-4 rounded-xl text-sm flex items-center gap-3 border border-ok/30 text-ok bg-ok-dim">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm flex items-center gap-3 border border-ok/30 text-ok bg-ok-dim">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           Entrada registrada: {entrySuccess}
         </div>
@@ -409,7 +409,7 @@ export default function ParkingPage() {
 
       {/* Salida registrada: link al desprendible */}
       {exitReceipt && (
-        <div className="mb-6 p-4 rounded-xl text-sm flex items-center justify-between gap-3 border border-ok/30 text-ok bg-ok-dim">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm flex items-center justify-between gap-3 border border-ok/30 text-ok bg-ok-dim">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
             <span>
@@ -461,7 +461,7 @@ export default function ParkingPage() {
       )}
 
       {/* Stats bar */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+      <div className="stagger grid grid-cols-3 gap-2 sm:gap-4 mb-6">
         {[
           { label: "Vehículos adentro", value: loading ? "—" : String(vehicles.length), color: "var(--primary)" },
           {
@@ -489,7 +489,7 @@ export default function ParkingPage() {
 
       {/* Error */}
       {error && (
-        <div className="mb-6 p-4 rounded-xl text-sm flex items-center gap-3 border border-destructive/30 text-destructive bg-danger-dim">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm flex items-center gap-3 border border-destructive/30 text-destructive bg-danger-dim">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>

@@ -110,12 +110,12 @@ export default function HomePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className="stagger grid grid-cols-1 sm:grid-cols-2 gap-5">
         {cards.map((card) => (
           <Link
             key={card.href}
             href={card.href}
-            className="group block rounded-2xl p-6 transition duration-200 cursor-pointer bg-page-card backdrop-blur border border-border-default"
+            className="press group block rounded-2xl p-6 cursor-pointer bg-page-card backdrop-blur border border-border-default"
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLAnchorElement).style.borderColor =
                 `color-mix(in srgb, ${card.color} 40%, transparent)`;

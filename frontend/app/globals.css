@@ -451,3 +451,86 @@ main > div {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* ── Transiciones (emil-design-eng) ─────────────────────────────────────────
+   Fuera de @layer a propósito: así le ganan a las utilidades de Tailwind.
+   Solo se animan transform/scale/opacity/colores; nada de alto o ancho. */
+
+/* Presionar: todo botón se encoge un poco, como si "escuchara" el toque.
+   Se usa la propiedad `scale` (no `transform`) para no pisar los translate de Tailwind. */
+button,
+[role="button"],
+.press {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, scale;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active,
+.press:active {
+  scale: 0.97;
+}
+/* En botones anchos (filas, botones de ancho completo) el mismo 3 % se nota demasiado. */
+button.w-full:not(:disabled):active {
+  scale: 0.985;
+}
+
+/* Aparecer suave: avisos, mensajes de éxito y contenido que llega después de cargar. */
+@keyframes enterSoft {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.enter-soft {
+  animation: enterSoft 180ms var(--ease-out) both;
+}
+@keyframes contentIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.content-in {
+  animation: contentIn 220ms var(--ease-out) both;
+}
+
+/* Cascada corta para grupos de tarjetas (Dashboard, Reportes): 40 ms entre cada una. */
+.stagger > * {
+  animation: contentIn 260ms var(--ease-out) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
+
+/* Desplegable que abre hacia arriba: crece desde el botón, por debajo. */
+@keyframes popInUp {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-in-up {
+  animation: popInUp 160ms var(--ease-out);
+  transform-origin: bottom center;
+}
+
+/* Nombres del panel lateral: aparecen cuando el panel ya se abrió. */
+@keyframes labelIn {
+  from { opacity: 0; transform: translateX(-4px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.label-in {
+  animation: labelIn 180ms var(--ease-out) 90ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-soft, .content-in, .stagger > *, .animate-in-up, .label-in {
+    animation-name: pageIn !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* Tablas: entran suaves cuando llegan los datos (solo al montarse, no al filtrar). */
+main table {
+  animation: contentIn 220ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  main table { animation-name: pageIn !important; }
+}

@@ -187,14 +187,14 @@ export default function ReportesPage() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl text-sm flex items-center gap-3 bg-danger-dim border border-destructive/30 text-destructive">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm flex items-center gap-3 bg-danger-dim border border-destructive/30 text-destructive">
           {error}
         </div>
       )}
 
       {/* Ingresos */}
       <h2 className="text-xs font-semibold uppercase tracking-wider mb-3 text-text-dim">Ingresos</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="stagger grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         <StatCard label="Ingresos hoy" value={formatCOP(incomeToday)} accent="var(--ok)" loading={loading} />
         <StatCard label="Ingresos últimos 7 días" value={formatCOP(incomeWeek)} accent="var(--primary)" loading={loading} />
         <StatCard label="Ingresos últimos 30 días" value={formatCOP(incomeMonth)} accent="var(--text-secondary)" loading={loading} />
@@ -202,7 +202,7 @@ export default function ReportesPage() {
 
       {/* Vehículos y mensualidades */}
       <h2 className="text-xs font-semibold uppercase tracking-wider mb-3 text-text-dim">General</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div className="stagger grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         <StatCard label="Clientes" value={String(clientCount)} accent="var(--primary)" loading={loading} />
         <StatCard label="Vehículos" value={String(vehicleCount)} accent="var(--text-secondary)" loading={loading} />
         <StatCard label="Mensualidades activas" value={String(activeMemberships)} accent="var(--ok)" loading={loading} />

@@ -128,7 +128,7 @@ export function Sidebar({
           >
             <BrandIcon className="w-10 h-10 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 group-active:scale-95" />
             {expanded && (
-              <span className="font-bold text-base whitespace-nowrap">
+              <span className="font-bold text-base whitespace-nowrap label-in">
                 <span className="text-primary">Ax</span><span className="text-text-primary">Park</span>
               </span>
             )}
@@ -143,7 +143,7 @@ export function Sidebar({
                 key={item.href}
                 href={item.href}
                 title={expanded ? undefined : item.label}
-                className={`relative flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm font-medium transition-colors duration-150 ${
+                className={`press relative flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm font-medium ${
                   expanded ? "justify-start" : "justify-center"
                 } ${isActive ? "text-primary" : "text-text-secondary hover:text-text-primary hover:bg-page-subtle"}`}
               >
@@ -157,7 +157,7 @@ export function Sidebar({
                   </motion.span>
                 )}
                 <span className="relative flex-shrink-0">{item.icon}</span>
-                {expanded && <span className="relative truncate">{item.label}</span>}
+                {expanded && <span className="relative truncate label-in">{item.label}</span>}
               </Link>
             );
           })}
@@ -170,7 +170,7 @@ export function Sidebar({
             className={`flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm text-text-secondary hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer ${expanded ? "justify-start" : "justify-center"}`}
           >
             {isLight ? <Moon className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} /> : <Sun className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />}
-            {expanded && <span className="truncate">{isLight ? "Modo oscuro" : "Modo claro"}</span>}
+            {expanded && <span className="truncate label-in">{isLight ? "Modo oscuro" : "Modo claro"}</span>}
           </button>
           <div
             title={session ? `${session.user.fullName} · ${ROLE_LABELS[session.user.role] ?? session.user.role}` : "Invitado"}
@@ -180,7 +180,7 @@ export function Sidebar({
               {session ? session.user.fullName.charAt(0).toUpperCase() : "?"}
             </div>
             {expanded && (
-              <div className="min-w-0">
+              <div className="min-w-0 label-in">
                 <p className="text-sm font-medium truncate text-text-primary">{session ? session.user.fullName : "Invitado"}</p>
                 <p className="text-xs truncate text-text-muted">{session ? ROLE_LABELS[session.user.role] ?? session.user.role : ""}</p>
               </div>
@@ -194,7 +194,7 @@ export function Sidebar({
               className={`flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm text-text-muted hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer ${expanded ? "justify-start" : "justify-center"}`}
             >
               <KeyRound className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />
-              {expanded && <span className="truncate">Cambiar contraseña</span>}
+              {expanded && <span className="truncate label-in">Cambiar contraseña</span>}
             </button>
           )}
           {session && (
@@ -204,7 +204,7 @@ export function Sidebar({
               className={`flex items-center gap-3 px-2.5 py-2.5 rounded-[10px] text-sm text-text-muted hover:text-destructive hover:bg-danger-dim transition-colors duration-150 cursor-pointer ${expanded ? "justify-start" : "justify-center"}`}
             >
               <LogOut className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />
-              {expanded && <span className="truncate">Cerrar sesión</span>}
+              {expanded && <span className="truncate label-in">Cerrar sesión</span>}
             </button>
           )}
         </div>
@@ -252,7 +252,7 @@ export function Sidebar({
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-colors duration-150 cursor-pointer ${
+                className={`press relative flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
                   isActive
                     ? "text-primary"
                     : "text-text-secondary hover:bg-page-subtle hover:text-text-primary"

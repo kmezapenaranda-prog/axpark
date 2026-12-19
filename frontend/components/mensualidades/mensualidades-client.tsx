@@ -229,7 +229,7 @@ export function MensualidadesClient() {
 
       {/* Pago registrado: link al desprendible */}
       {paymentReceipt && (
-        <div className="mb-6 p-4 rounded-xl text-sm flex items-center justify-between gap-3 border border-ok/30 text-ok bg-ok-dim">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm flex items-center justify-between gap-3 border border-ok/30 text-ok bg-ok-dim">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
             Pago registrado: {paymentReceipt.plate}
@@ -259,7 +259,7 @@ export function MensualidadesClient() {
       )}
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl text-sm flex items-center gap-3 bg-danger-dim border border-destructive/30 text-destructive">
+        <div className="enter-soft mb-6 p-4 rounded-xl text-sm flex items-center gap-3 bg-danger-dim border border-destructive/30 text-destructive">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>
