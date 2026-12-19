@@ -88,16 +88,16 @@ export function CajaSection({ onGenerate, loading, report, error }: CajaSectionP
 
           {/* Summary cards */}
           <div className="stagger grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            <StatCard label="Vehículos totales" value={String(report.totalVehiculos)} accent="var(--primary)" loading={false} />
-            <StatCard label="Visitantes" value={String(report.visitantes)} accent="var(--text-secondary)" loading={false} sub="Sin mensualidad" />
-            <StatCard label="Mensualidades" value={String(report.mensualidades)} accent="var(--ok)" loading={false} sub="Con mensualidad activa" />
+            <StatCard label="Vehículos que salieron" value={String(report.totalVehiculos)} accent="var(--primary)" loading={false} sub="En el día elegido" />
+            <StatCard label="Visitantes" value={String(report.visitantes)} accent="var(--text-secondary)" loading={false} sub="Pagaron tarifa" />
+            <StatCard label="Mensualidades" value={String(report.mensualidades)} accent="var(--ok)" loading={false} sub="Salieron sin pagar (mensualidad)" />
             <StatCard label="Cobros realizados" value={String(report.cobros.length)} accent="var(--text-secondary)" loading={false} />
           </div>
 
           {/* Hourly breakdown */}
           {report.desglosePorHora.length > 0 && (
             <div className="rounded-2xl p-5 mb-6 bg-page-card backdrop-blur border border-border-default">
-              <h3 className="text-sm font-semibold text-white mb-4">Desglose por hora</h3>
+              <h3 className="text-sm font-semibold text-white mb-4">Salidas por hora</h3>
               <div className="flex items-end gap-2 h-20">
                 {report.desglosePorHora.map(({ hora, cantidad }) => {
                   const max = Math.max(...report.desglosePorHora.map((h) => h.cantidad), 1);
