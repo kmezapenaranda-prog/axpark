@@ -12,7 +12,7 @@ import { ClientPicker } from "@/components/clients/client-picker";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NoticeBox } from "@/components/ui/notice-box";
 import { describeSubmitError, errorNotice, type SubmitNotice } from "@/lib/submit-error";
-import { BRANDS, COLORS, initBrand, initBrandCustom, initColor, initColorCustom } from "./config";
+import { brandsFor, COLORS, initBrand, initBrandCustom, initColor, initColorCustom } from "./config";
 
 type ModalStep = "s1" | "s2a" | "s2b" | "s3a" | "s3b" | "s4";
 
@@ -32,8 +32,9 @@ function Spinner() {
 function BrandColorFields({
   brand, setBrand, brandCustom, setBrandCustom,
   color, setColor, colorCustom, setColorCustom,
-  disabled,
+  disabled, vehicleType,
 }: {
+  vehicleType: string;
   brand: string; setBrand: (v: string) => void;
   brandCustom: string; setBrandCustom: (v: string) => void;
   color: string; setColor: (v: string) => void;
@@ -41,7 +42,7 @@ function BrandColorFields({
   disabled: boolean;
 }) {
   const inputCls = "w-full mt-2 px-3 py-2.5 rounded-xl text-sm text-white outline-none transition-colors bg-page-input border border-border-medium";
-  const brandOpts = BRANDS.map((b) => ({ value: b, label: b }));
+  const brandOpts = brandsFor(vehicleType).map((b) => ({ value: b, label: b }));
   const colorOpts = COLORS.map((c) => ({ value: c, label: c }));
 
   return (
@@ -300,6 +301,7 @@ export function VehicleWizardModal({
           {step === "s2a" && (
             <>
               <BrandColorFields
+                vehicleType={vehicle.type}
                 brand={brand} setBrand={setBrand}
                 brandCustom={brandCustom} setBrandCustom={setBrandCustom}
                 color={color} setColor={setColor}
@@ -420,6 +422,7 @@ export function VehicleWizardModal({
                 </div>
               )}
               <BrandColorFields
+                vehicleType={vehicle.type}
                 brand={brand} setBrand={setBrand}
                 brandCustom={brandCustom} setBrandCustom={setBrandCustom}
                 color={color} setColor={setColor}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
 import { useAuth } from "@/components/auth-provider";
-import { Building, LayoutGrid, CircleParking, Users, Car, Calendar, DollarSign, BarChart3, UserPlus, Sun, Moon, LogOut, X, KeyRound, Menu } from "lucide-react";
+import { Building, LayoutGrid, CircleParking, Users, Car, Calendar, DollarSign, BarChart3, UserPlus, Sun, Moon, LogOut, X, KeyRound } from "lucide-react";
 import { ChangePasswordDialog } from "@/components/users/change-password-dialog";
 import { BrandIcon } from "@/components/brand-logo";
 import { MotionConfig, motion, type PanInfo } from "motion/react";
@@ -108,31 +108,31 @@ export function Sidebar({
 
   return (
     <>
-      {/* Panel — desktop. Como en YouTube: el botón de menú lo despliega (iconos + nombres)
+      {/* Panel — desktop. Como en YouTube: el logo lo despliega (iconos + nombres)
           o lo recoge (solo iconos). La preferencia se recuerda. */}
       <aside
         className={`hidden lg:flex fixed left-0 top-0 h-full flex-col py-4 z-40 bg-page-sidebar border-r border-border-soft transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
           expanded ? "w-[240px]" : "w-[76px]"
         }`}
       >
-        <div className={`flex items-center gap-2 mb-5 ${expanded ? "px-4" : "flex-col px-2.5"}`}>
+        {/* El logo de AxPark es el botón que despliega o recoge el panel. */}
+        <div className={`mb-5 ${expanded ? "px-3" : "px-2.5"}`}>
           <button
             onClick={onToggleExpanded}
             title={expanded ? "Recoger menú" : "Desplegar menú"}
             aria-label={expanded ? "Recoger menú" : "Desplegar menú"}
             aria-expanded={expanded}
-            className="p-2.5 rounded-[10px] text-text-secondary hover:text-text-primary hover:bg-page-subtle transition-colors duration-150 cursor-pointer"
+            className={`group w-full flex items-center gap-2.5 p-1.5 rounded-xl cursor-pointer transition-colors duration-150 hover:bg-page-subtle ${
+              expanded ? "justify-start" : "justify-center"
+            }`}
           >
-            <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
-          </button>
-          <div className={`flex items-center gap-2 ${expanded ? "" : "mt-1"}`}>
-            <BrandIcon className={expanded ? "w-8 h-8" : "w-10 h-10"} />
+            <BrandIcon className="w-10 h-10 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 group-active:scale-95" />
             {expanded && (
               <span className="font-bold text-base whitespace-nowrap">
                 <span className="text-primary">Ax</span><span className="text-text-primary">Park</span>
               </span>
             )}
-          </div>
+          </button>
         </div>
 
         <nav className="flex-1 flex flex-col items-stretch gap-1 w-full px-2.5 overflow-y-auto overflow-x-hidden">

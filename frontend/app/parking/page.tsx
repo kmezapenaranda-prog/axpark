@@ -12,7 +12,7 @@ import { describeSubmitError, isUnconfirmed, type SubmitNotice } from "@/lib/sub
 import { LogOut, LogIn, Loader2, AlertCircle, CheckCircle2, Search, Car, Clock, X, Receipt, TriangleAlert } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Sheet } from "@/components/ui/sheet";
-import { BRANDS, COLORS } from "@/components/vehicles/config";
+import { brandsFor, COLORS } from "@/components/vehicles/config";
 
 interface EntryDetails { brand: string; brandCustom: string; color: string; colorCustom: string }
 const EMPTY_DETAILS: EntryDetails = { brand: "", brandCustom: "", color: "", colorCustom: "" };
@@ -223,7 +223,7 @@ function EntryDrawer({
                 <CustomSelect
                   value={details.brand}
                   onChange={(v) => onDetailsChange({ ...details, brand: String(v) })}
-                  options={[{ value: "", label: "Sin indicar" }, ...BRANDS.map((b) => ({ value: b, label: b }))]}
+                  options={[{ value: "", label: "Sin indicar" }, ...brandsFor(vehicleType).map((b) => ({ value: b, label: b }))]}
                   placeholder="Sin indicar"
                 />
               </div>
@@ -302,6 +302,11 @@ export default function ParkingPage() {
   const [entryPlate, setEntryPlate] = useState("");
   const [entryType, setEntryType] = useState<"car" | "moto">("car");
   const [entryDetails, setEntryDetails] = useState<EntryDetails>(EMPTY_DETAILS);
+  /** Al cambiar carro ↔ moto, la marca elegida se borra si no es de ese tipo. */
+  const changeEntryType = (type: "car" | "moto") => {
+    setEntryType(type);
+    setEntryDetails((d) => (!d.brand || brandsFor(type).includes(d.brand) ? d : { ...d, brand: "", brandCustom: "" }));
+  };
   const [entryNotice, setEntryNotice] = useState<SubmitNotice | null>(null);
   const [entrySuccess, setEntrySuccess] = useState<string | null>(null);
   const [exitReceipt, setExitReceipt] = useState<{ plate: string; url: string; amount: number; duration: string } | null>(null);
@@ -639,11 +644,11 @@ export default function ParkingPage() {
           onPlateChange={(value) => {
             setEntryPlate(value);
             // Placa de moto colombiana (ABC12D): se elige "Moto" sola; el operador puede cambiarlo.
-            if (/^[A-Z]{3}\d{2}[A-Z]$/.test(value)) setEntryType("moto");
-            else if (/^[A-Z]{3}\d{3}$/.test(value)) setEntryType("car");
+            if (/^[A-Z]{3}\d{2}[A-Z]$/.test(value)) changeEntryType("moto");
+            else if (/^[A-Z]{3}\d{3}$/.test(value)) changeEntryType("car");
           }}
           vehicleType={entryType}
-          onVehicleTypeChange={setEntryType}
+          onVehicleTypeChange={changeEntryType}
           details={entryDetails}
           onDetailsChange={setEntryDetails}
           onClose={() => { if (!entryLoading) { setEntryOpen(false); setEntryNotice(null); } }}
